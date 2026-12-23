@@ -1,0 +1,17 @@
+__pycache__/
+*.egg-info/
+.venv/
+dist/
+build/
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Private things that must never be committed
+.env
+api_key*
+*.key
+config.toml
+compose.yaml
+.immich-people-export/

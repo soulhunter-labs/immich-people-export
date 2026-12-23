@@ -1,0 +1,26 @@
+# Copy to compose.yaml, then:
+#   docker compose run --rm people-export check
+#   docker compose run --rm people-export export
+#   docker compose run --rm people-export export --apply
+services:
+  people-export:
+    build: .
+    # Owner of the exported files. This user must be able to write to the output
+    # folder and to read api_key.txt.
+    user: "1000:1000"
+    environment:
+      IMMICH_URL: http://192.168.1.10:2283
+      IMMICH_API_KEY_FILE: /run/secrets/immich_api_key
+      IMMICH_EXPORT_OUTPUT: /export
+    secrets:
+      - immich_api_key
+    volumes:
+      # Create this folder yourself first, otherwise it belongs to root.
+      - /srv/people:/export
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+secrets:
+  immich_api_key:
+    file: ./api_key.txt

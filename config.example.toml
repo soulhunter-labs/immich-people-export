@@ -1,0 +1,29 @@
+# Copy to config.toml and use it with --config config.toml
+# Remove the '#' in front of a setting to change it. The values shown are the
+# defaults, except for url, ca_file, output, person, exclude and path_map.
+#
+# The API key does not belong here. Use IMMICH_API_KEY or IMMICH_API_KEY_FILE.
+
+#url = "https://photos.example.com"
+#ca_file = "/etc/ssl/my-ca.pem"
+#output = "/srv/people"
+
+# Who?
+#person = ["Anna", "Ben"]
+#exclude = ["Anna"]
+#partner = false
+#unrecognized = false
+#videos = false
+#live_photos = false
+
+# Folders and names
+#multi = "together"
+#multi_folder = "Multiple People"
+#unrecognized_folder = "Unrecognized"
+#naming = "original"
+
+# How?
+#mode = "copy"
+#path_map = ["/mnt/photos=/srv/photos"]
+#workers = 4
+#allow_nonempty = false
