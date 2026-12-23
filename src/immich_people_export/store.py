@@ -180,7 +180,7 @@ class Store:
                 continue
             with contextlib.suppress(PermissionError):  # a folder that is not ours
                 for name in os.listdir(folder):
-                    if _PARTIAL.match(name):
+                    if _PARTIAL.fullmatch(name):
                         (folder / name).unlink(missing_ok=True)
 
     def _remove_empty_placeholders(self) -> None:

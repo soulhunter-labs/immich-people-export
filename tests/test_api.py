@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -101,7 +102,7 @@ def test_incomplete_list_stops_instead_of_returning_less(immich: FakeImmich) -> 
         list(Client(immich.url, KEY).assets())
 
 
-@pytest.mark.parametrize("bad_id", ["../../users/me", "", None, 5, "x" * 36])
+@pytest.mark.parametrize("bad_id", ["../../users/me", "", None, 5, "x" * 36, f"{uuid.uuid4()}\n"])
 def test_ids_from_the_server_are_checked(bad_id: Any) -> None:
     with pytest.raises(ToolError):
         parse_asset({"id": bad_id, "ownerId": bad_id})
@@ -187,3 +188,15 @@ def test_file_that_cannot_be_checked(immich: FakeImmich) -> None:
     with pytest.raises(ItemError, match="size to check"):
         _download(immich)
     assert _download(immich)
+
+
+@pytest.mark.parametrize("answer", [[], {"people": ["x"]}, {"people": [None]}, {"people": 1}])
+def test_nonsense_instead_of_people(immich: FakeImmich, answer: Any) -> None:
+    immich.failures.append(("/people", lambda http: immich.send(http, 200, answer)))
+    with pytest.raises(ToolError, match="unexpected answer"):
+        Client(immich.url, KEY).people()
+
+
+def test_nonsense_instead_of_photo_details() -> None:
+    ids = {"id": str(uuid.uuid4()), "ownerId": str(uuid.uuid4())}
+    assert parse_asset({**ids, "exifInfo": ["x"], "checksum": 5}).size is None

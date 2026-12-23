@@ -101,7 +101,7 @@ def is_unencrypted_public(url: str) -> bool:
 
 
 def _uuid(value: Any, what: str) -> str:
-    if not isinstance(value, str) or not _UUID.match(value):
+    if not isinstance(value, str) or not _UUID.fullmatch(value):
         raise ToolError(f"Unexpected answer from the server: invalid {what} id.")
     return value.lower()
 
@@ -129,7 +129,8 @@ def _content_sha1(raw: dict[str, Any]) -> str | None:
 def parse_asset(raw: Any) -> Asset:
     if not isinstance(raw, dict):
         raise ToolError("Unexpected answer from the server: asset is not an object.")
-    size = (raw.get("exifInfo") or {}).get("fileSizeInByte")
+    exif = raw.get("exifInfo")
+    size = exif.get("fileSizeInByte") if isinstance(exif, dict) else None
     live = raw.get("livePhotoVideoId")
     return Asset(
         id=_uuid(raw.get("id"), "asset"),
@@ -283,6 +284,8 @@ class Client:
             if not isinstance(items, list):
                 raise ToolError("Could not list people: unexpected answer from the server.")
             for item in items:
+                if not isinstance(item, dict):
+                    raise ToolError("Could not list people: unexpected answer from the server.")
                 name = str(item.get("name") or "").strip()
                 if name and not item.get("isHidden"):
                     person = Person(_uuid(item.get("id"), "person"), name)

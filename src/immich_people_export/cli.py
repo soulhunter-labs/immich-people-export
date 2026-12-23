@@ -412,6 +412,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except BrokenPipeError:  # for example "| head"
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 1
+    except OSError as exc:
+        print(f"Error: {printable(str(exc))}", file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         print("\nStopped. Finished files are kept, the next run continues.", file=sys.stderr)
         return 130

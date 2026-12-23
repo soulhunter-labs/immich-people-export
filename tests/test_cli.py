@@ -480,3 +480,15 @@ def test_example_config_is_valid() -> None:
     import tomllib
 
     assert set(tomllib.loads(text)) == set(cli.SERVER_DEFAULTS | cli.EXPORT_DEFAULTS)
+
+
+def test_unexpected_file_error_is_a_message(
+    immich: FakeImmich, export: Run, out: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (out / ".immich-people-export/journal.jsonl").mkdir(parents=True)
+    immich.asset("a.jpg", immich.person("Anna"))
+    assert export() == 2
+    (out / ".immich-people-export/journal.jsonl").rmdir()
+    (out / "Anna" / f".ipe-{'0' * 16}.partial").mkdir(parents=True)
+    assert export() == 2
+    assert capsys.readouterr().err.count("Error: ") == 2
