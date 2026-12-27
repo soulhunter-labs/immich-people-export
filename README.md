@@ -65,6 +65,9 @@ immich-people-export export -o /srv/people --apply   # really export
 
 ### Docker
 
+There is a ready-made image for x86 and ARM (for example a Raspberry Pi):
+`ghcr.io/soulhunter-labs/immich-people-export:0.1.0`
+
 Copy `compose.example.yaml` to `compose.yaml` and adjust it, write the key into
 `api_key.txt`, and create the output folder. Then:
 

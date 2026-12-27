@@ -5,6 +5,8 @@
 services:
   people-export:
     build: .
+    # Or use the ready-made image and remove the line above:
+    # image: ghcr.io/soulhunter-labs/immich-people-export:0.1.0
     # Owner of the exported files. This user must be able to write to the output
     # folder and to read api_key.txt.
     user: "1000:1000"
