@@ -23,10 +23,11 @@ without Immich, or for programs that only understand folders.
 - **No dependencies**, just Python 3.11 or newer on Linux or macOS, or Docker.
 - Needs Immich 1.138 or newer.
 
-> **Status: early version.** Tested by hand against Immich 2.7.5 and 4.0.1 with a
-> small test library. The automated tests use a simulated server and check the
-> API description of Immich 1.138 to 4.0. Reports from larger, real installations
-> are very welcome. macOS should work, but has not been tested yet.
+> **Status: early version.** Tested with Immich 4.0.1 on Docker (WSL 2) with real
+> photos and its own face recognition: 97 photos of 5 people exported, verified and
+> removed again with `undo`. Also tested with Immich 2.7.5 and generated photos.
+> Reports from larger libraries are very welcome. macOS should work, but has not
+> been tested yet.
 
 ## Quick start
 
@@ -130,6 +131,7 @@ know:
 - If you rename a person or correct a face later, the next run adds the photo to
   the right folder. The old copy stays, because the tool never deletes on its
   own. To start fresh, use `undo` and export again.
+- Videos are left out unless you add `--videos`. The preview tells you how many.
 - For live photos only the still image is exported, unless you add
   `--live-photos`. With `--mode hardlink` this fails for videos that Immich took
   out of the image itself, because they are not among your originals.

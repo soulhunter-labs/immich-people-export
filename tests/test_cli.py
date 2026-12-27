@@ -492,3 +492,24 @@ def test_unexpected_file_error_is_a_message(
     (out / "Anna" / f".ipe-{'0' * 16}.partial").mkdir(parents=True)
     assert export() == 2
     assert capsys.readouterr().err.count("Error: ") == 2
+
+
+def test_left_out_videos_are_mentioned(
+    immich: FakeImmich, export: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    anna, ben = immich.person("Anna"), immich.person("Ben")
+    immich.asset("a.jpg", anna)
+    immich.asset("ab.mp4", anna, ben, type="VIDEO")
+    immich.asset("b.mp4", ben, type="VIDEO")
+    immich.asset("nobody.mp4", type="VIDEO")
+    immich.asset("partner.mp4", anna, type="VIDEO", ownerId=PARTNER)
+    for options, expected in (
+        (["--person", "Anna"], "1  videos left out"),
+        (["--person", "Anna", "--unrecognized"], "2  videos left out"),
+        (["--unrecognized"], "3  videos left out"),
+        ([], "2  videos left out"),
+    ):
+        assert export(*options, apply=False) == 0
+        assert expected in capsys.readouterr().out
+    assert export("--videos", apply=False) == 0
+    assert "left out" not in capsys.readouterr().out

@@ -42,6 +42,7 @@ class Plan:
     elsewhere: int = 0
     live_videos: int = 0  # not exported, because not asked for
     live_missing: int = 0  # asked for, but not found in Immich
+    videos_left_out: int = 0
     duplicate_names: list[str] = field(default_factory=list)
 
     @property
@@ -139,18 +140,28 @@ def make_plan(
     )
     me = None if options.partner else client.user_id()
 
+    def mine(asset: Asset) -> bool:
+        return me is None or asset.owner_id == me
+
     def usable(asset: Asset) -> bool:
-        if me is not None and asset.owner_id != me:
-            return False
-        return asset.kind == "IMAGE" or (options.videos and asset.kind == "VIDEO")
+        return mine(asset) and (asset.kind == "IMAGE" or (options.videos and asset.kind == "VIDEO"))
+
+    def skipped_video(asset: Asset) -> bool:
+        return mine(asset) and asset.kind == "VIDEO" and not options.videos
 
     assets: dict[str, Asset] = {}
     targets: dict[str, set[str]] = {}
+    other_videos: set[str] = set()
     if options.unrecognized:
         progress("Reading all photos ...")
-        assets = {a.id: a for a in client.assets() if usable(a)}
+        for asset in client.assets():
+            if usable(asset):
+                assets[asset.id] = asset
+            elif skipped_video(asset):
+                other_videos.add(asset.id)
 
     recognized: set[str] = set()
+    videos: set[str] = set()
     for person in named:
         selected = same_name(person.name) in groups
         if not selected and not options.unrecognized:
@@ -158,10 +169,14 @@ def make_plan(
         progress(f"Reading photos of {person.name} ...")
         for asset in client.assets(person.id):
             recognized.add(asset.id)
+            if selected and skipped_video(asset):
+                videos.add(asset.id)
             if selected and usable(asset):
                 assets[asset.id] = asset
                 folder = folders[groups[same_name(person.name)][0].name]
                 targets.setdefault(asset.id, set()).add(folder)
+
+    plan.videos_left_out = len(videos | (other_videos - recognized))
 
     for asset_id, folder_set in targets.items():
         if len(folder_set) > 1 and options.multi == "together":

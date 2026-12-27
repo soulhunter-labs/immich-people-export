@@ -265,6 +265,8 @@ def _show_plan(plan: Plan, verbose: bool) -> None:
             f"{plan.elsewhere:>8}  older exports of these photos lie in folders that no longer "
             "match. They are left alone."
         )
+    if plan.videos_left_out:
+        say(f"{plan.videos_left_out:>8}  videos left out (--videos adds them)")
     if plan.live_videos:
         say(f"{plan.live_videos:>8}  live photos without their video (--live-photos adds it)")
     if plan.live_missing:

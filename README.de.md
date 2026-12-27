@@ -11,9 +11,11 @@ Ordner pro Person**. Grundlage sind die Gesichter, die Immich schon erkannt hat.
   angelegt hat.
 - **Einfach wiederholen:** Ein neuer Lauf ergänzt nur neue Fotos.
 
-> **Frühe Version.** Von Hand getestet mit Immich 2.7.5 und 4.0.1 und einer
-> kleinen Testbibliothek. Rückmeldungen aus größeren, echten Installationen sind
-> willkommen. macOS sollte funktionieren, ist aber noch nicht getestet.
+> **Frühe Version.** Getestet mit Immich 4.0.1 in Docker (WSL 2), echten Fotos und
+> der Gesichtserkennung von Immich: 97 Fotos von 5 Personen exportiert, geprüft und
+> mit `undo` wieder entfernt. Außerdem mit Immich 2.7.5 und erzeugten Bildern.
+> Rückmeldungen zu größeren Bibliotheken sind willkommen. macOS sollte
+> funktionieren, ist aber noch nicht getestet.
 
 ## Schnellstart
 
